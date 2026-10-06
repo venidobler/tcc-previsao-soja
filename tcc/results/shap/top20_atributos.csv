@@ -1,0 +1,21 @@
+,media_abs_shap_t_ha,grupo
+YIELD_LAG1_SEM_TENDENCIA,0.11242783,safra anterior
+ETP_2,0.06223793,clima
+MEAN_GLI_1,0.058444254,índices de vegetação
+MEAN_NDVI_1,0.0581854,índices de vegetação
+ETP_1,0.051321287,clima
+DEF_2,0.04172155,clima
+STATE_RIO_GRANDE_DO_SUL,0.028526809,localização
+ETP_3,0.02787377,clima
+DEF_3,0.022245219,clima
+ONI_1,0.020793049,ONI
+MEAN_SRAD_12,0.01799598,clima
+LOWRAIN_DAYS_2,0.016309263,clima
+MEAN_SRAD_1,0.012997342,clima
+MEAN_SRAD_10,0.011947163,clima
+MEAN_EVI_1,0.011792332,índices de vegetação
+LOWRAIN_DAYS_12,0.011337281,clima
+MEAN_GLI_2,0.010777513,índices de vegetação
+STATE_PARANA,0.0105797285,localização
+MEAN_GLI_12,0.010570868,índices de vegetação
+MEAN_NDVI_2,0.009865975,índices de vegetação
