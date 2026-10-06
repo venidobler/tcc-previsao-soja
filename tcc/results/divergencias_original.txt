@@ -1,0 +1,16 @@
+=== Divergências artigo × código (e entre código e intenção) ===
+[set-mar] ffill transposto (após dropna de SOY_AREA):
+  - índices de vegetação preenchidos com ['LOWRAIN_DAYS_12']: 195 linhas (28 colunas por linha)
+  - SPI3_9 (setembro) preenchido com SPI3_3: 3 linhas
+  - índices de vegetação de dezembro preenchidos com novembro: 3 linhas
+[set-fev] ffill transposto (após dropna de SOY_AREA):
+  - índices de vegetação preenchidos com ['LOWRAIN_DAYS_12']: 195 linhas (24 colunas por linha)
+  - SPI3_9 (setembro) preenchido com SPI3_2: 3 linhas
+  - índices de vegetação de dezembro preenchidos com novembro: 3 linhas
+- Imputação: o artigo descreve imputação (ex.: KNN); o código usa ffill ao longo das colunas da linha, na ordem do CSV (meses 1,2,3,9,10,11,12), o que gera os vazamentos acima.
+- Meses: get_idd_features() não tem return (e geraria nomes "9_MEAN_SRAD" em vez de "MEAN_SRAD_9"); read_csv(usecols=None) carrega todas as colunas, então toda previsão usa set–mar, inclusive as intra-safra. O artigo descreve fim de safra com dados até fevereiro.
+- Tendência: YIELD_TREND vem pronta no CSV — um único valor nacional por ano (igual para todos os municípios), não linear e diferente da média dos rendimentos da amostra; o código que a calcula não está no repositório; se ajustada com 2001–2020 completo, inclui informação do ano de teste.
+- Sem conjunto de validação para RF/XGB (só LOYO); municípios repetem entre treino e teste em outros anos.
+- Repetições: main.py roda uma semente por execução (sys.argv[1]); random_states.txt tem 103 sementes e não há driver de repetições no repositório. O RNG global é consumido por set→fev e pela ANN antes de março, então a reprodução bit a bit é impossível.
+- XGBoost: random_state=0 e sem subsample -> as sementes não alteram o modelo; versão do xgboost não fixada em requirements.txt (tree_method padrão exact em 1.x, hist em >=2.0).
+- main.py não executa como está: importa BiLSTM_forecasting (inexistente) e TensorFlow.
