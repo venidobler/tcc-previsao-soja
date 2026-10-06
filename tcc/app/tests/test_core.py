@@ -76,6 +76,38 @@ def test_casamento_ibge_cobre_quase_todos():
     assert not m['codigo_ibge'].dropna().duplicated().any()
 
 
+def test_faixa_percentil_limites():
+    pontos = [0, 20, 20.1, 40, 40.1, 60, 60.1, 80, 80.1, 100]
+    assert [core.faixa_percentil(p) for p in pontos] == ['muito baixo', 'muito baixo', 'baixo', 'baixo', 'médio',
+                                                         'médio', 'alto', 'alto', 'muito alto', 'muito alto']
+
+
+def test_percentil_atributo():
+    col = core.carregar().atributos['MEAN_SRAD_1']
+    assert core.percentil_atributo('MEAN_SRAD_1', col.min())['percentil'] < 1
+    assert core.percentil_atributo('MEAN_SRAD_1', col.max())['percentil'] > 99
+    meio = core.percentil_atributo('MEAN_SRAD_1', col.median())
+    assert meio['percentil'] == pytest.approx(50, abs=1) and meio['faixa'] == 'médio'
+    assert core.percentil_atributo('STATE_PARANA', 1.0) == {'percentil': None, 'faixa': None}
+
+
+def test_explicar_traz_percentil_e_marca_dummies(tupancireta):
+    e = core.explicar(tupancireta, 2012, top=12)
+    for c in e['contribuicoes']:
+        if c['atributo'].startswith(('STATE_', 'CLIMATE_ZONE_')):
+            assert c['dummy'] and c['percentil'] is None and c['faixa'] is None
+        else:
+            assert not c['dummy'] and 0 <= c['percentil'] <= 100 and c['faixa'] in dict(core.FAIXAS_PERCENTIL).values()
+    assert any(c['dummy'] for c in e['contribuicoes'])  # "Estado: Rio Grande do Sul" está entre as 12
+
+
+def test_zonas_em_notacao_koppen():
+    assert [core.nome_zona(z) for z in ['CFA', 'CFB', 'AW', 'AM', 'CWA', 'CWB', 'AF']] == \
+        ['Cfa', 'Cfb', 'Aw', 'Am', 'Cwa', 'Cwb', 'Af']
+    rotulos = {a['rotulo'] for n, a in core.carregar().info.items() if n.startswith('CLIMATE_ZONE_')}
+    assert {'Zona climática Cfa', 'Zona climática Aw', 'Zona climática Am'} <= rotulos
+
+
 def test_metricas_gerais_batem_com_o_artigo():
     met = core.metricas_gerais()
     assert (round(met['R2'], 3), round(met['RMSE_t_ha'], 3), round(met['R2_agregado'], 3)) == (0.547, 0.428, 0.768)

@@ -24,6 +24,7 @@ UF_DE_ESTADO = {'BAHIA': 'BA', 'GOIAS': 'GO', 'MATO_GROSSO': 'MT', 'MATO_GROSSO_
 NOME_ESTADO = {'BAHIA': 'Bahia', 'GOIAS': 'Goiás', 'MATO_GROSSO': 'Mato Grosso', 'MATO_GROSSO_DO_SUL': 'Mato Grosso do Sul',
                'MINAS_GERAIS': 'Minas Gerais', 'PARANA': 'Paraná', 'RIO_GRANDE_DO_SUL': 'Rio Grande do Sul'}
 PARTICULAS = {'de', 'da', 'do', 'das', 'dos', 'e', "d'"}
+FAIXAS_PERCENTIL = [(20, 'muito baixo'), (40, 'baixo'), (60, 'médio'), (80, 'alto'), (100, 'muito alto')]
 
 
 @dataclass(frozen=True)
@@ -44,9 +45,41 @@ def carregar(pasta=DADOS):
     shap = pd.read_parquet(pasta / 'shap.parquet').set_index(CHAVE)
     atributos = pd.read_parquet(pasta / 'atributos.parquet').set_index(CHAVE)
     info = {a['nome']: a for a in json.loads((pasta / 'atributos.json').read_text(encoding='utf-8'))}
+    for nome, a in info.items():  # zonas na notação Köppen (Cfa, Aw...), como no resto da interface
+        if nome.startswith('CLIMATE_ZONE_'):
+            a['rotulo'] = 'Zona climática ' + nome_zona(nome[len('CLIMATE_ZONE_'):])
     metadados = json.loads((pasta / 'metadados.json').read_text(encoding='utf-8'))
     assert list(shap.columns) == list(atributos.columns) == list(info), 'atributos fora de ordem entre os arquivos'
     return Dados(previsoes, shap, atributos, info, metadados, _montar_municipios(previsoes, pasta))
+
+
+def nome_zona(zona):
+    """Código da zona (CFA, AW...) na notação Köppen (Cfa, Aw...)."""
+    return zona[0] + zona[1:].lower()
+
+
+def eh_dummy(atributo):
+    return atributo.startswith(('STATE_', 'CLIMATE_ZONE_'))
+
+
+@lru_cache(maxsize=None)
+def _valores_ordenados(atributo):
+    return np.sort(carregar().atributos[atributo].dropna().to_numpy())
+
+
+def faixa_percentil(p):
+    """<= 20 muito baixo; (20, 40] baixo; (40, 60] médio; (60, 80] alto; > 80 muito alto."""
+    return next(nome for limite, nome in FAIXAS_PERCENTIL if p <= limite)
+
+
+def percentil_atributo(atributo, valor):
+    """Percentil (0–100) do valor entre todas as linhas de atributos.parquet daquele atributo, com empates
+    contados pela metade, e a faixa correspondente. Atributos dummy (estado, zona) não têm percentil."""
+    if eh_dummy(atributo):
+        return {'percentil': None, 'faixa': None}
+    v = _valores_ordenados(atributo)
+    p = 100 * (np.searchsorted(v, valor, 'left') + np.searchsorted(v, valor, 'right')) / 2 / len(v)
+    return {'percentil': float(p), 'faixa': faixa_percentil(p)}
 
 
 def normalizar(nome):
@@ -120,7 +153,9 @@ def explicar(code, ano, top=8):
         'previsto_desvio_t_ha': float(r['pred_desvio_t_ha']),
         'base_t_ha': float(r['base_shap_t_ha']),
         'contribuicoes': [{'atributo': f, 'rotulo': d.info[f]['rotulo'], 'grupo': d.info[f]['grupo'],
-                           'valor_atributo': float(atributos[f]), 'contribuicao_t_ha': float(valores[f])}
+                           'dummy': eh_dummy(f), 'valor_atributo': float(atributos[f]),
+                           **percentil_atributo(f, float(atributos[f])),
+                           'contribuicao_t_ha': float(valores[f])}
                           for f in principais],
         'outros': {'rotulo': f'Outros {len(resto)} atributos', 'n': len(resto),
                    'contribuicao_t_ha': float(valores[resto].sum())},

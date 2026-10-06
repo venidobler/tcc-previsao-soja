@@ -20,18 +20,27 @@ import core  # noqa: E402
 TITULO = 'Previsão Explicável da Produtividade da Soja'
 DOI = '10.1016/j.agrformet.2023.109670'
 ESTADO_PADRAO, MUNICIPIO_PADRAO, SAFRA_PADRAO = 'RIO_GRANDE_DO_SUL', 'Tupanciretã', 2020
+LEGENDA_TENDENCIA = ('A tendência de cada safra é ajustada só com as safras anteriores; por isso ela muda de um ano '
+                     'para outro.')
 
 # paleta categórica (slots 1–3) para séries e par divergente para aumento/redução
 COR_SERIE = {'Observado': '#2a78d6', 'Previsto': '#eb6834', 'Tendência': '#1baf7a'}
 COR_EFEITO = {'Aumento': '#2a78d6', 'Redução': '#e34948'}
-ZONAS = {'AM': 'AM: tropical de monção (inclui AF)', 'AW': 'AW: tropical com inverno seco',
-         'CFA': 'CFA: subtropical úmido, verão quente', 'CFB': 'CFB: subtropical úmido, verão ameno',
-         'CWA': 'CWA: subtropical de inverno seco, verão quente', 'CWB': 'CWB: tropical de altitude, verão ameno'}
+DESCRICAO_ZONA = {'AF': 'tropical úmido', 'AM': 'tropical de monção (inclui Af)', 'AW': 'tropical com inverno seco',
+                  'CFA': 'subtropical úmido, verão quente', 'CFB': 'subtropical úmido, verão ameno',
+                  'CWA': 'subtropical de inverno seco, verão quente', 'CWB': 'tropical de altitude, verão ameno'}
+
+
+def rotulo_zona(zona):
+    """Zona na notação Köppen com descrição, ex.: "Cfa: subtropical úmido, verão quente"."""
+    return f'{core.nome_zona(zona)}: {DESCRICAO_ZONA.get(zona, "")}'.rstrip(': ')
 
 
 # ----------------------------------------------------------------------------- formatação
 def num(v, casas=2, sinal=False):
-    texto = f'{v:+.{casas}f}' if sinal else f'{v:.{casas}f}'
+    """Vírgula decimal e sinal de menos tipográfico; valores que arredondam para zero viram 0,00 (sem sinal)."""
+    v = round(float(v), casas) + 0.0  # + 0.0 transforma −0.0 em 0.0
+    texto = f'{v:+.{casas}f}' if sinal and v != 0 else f'{v:.{casas}f}'
     return texto.replace('.', ',').replace('-', '−')
 
 
@@ -39,8 +48,11 @@ def milhar(v):
     return f'{v:,.0f}'.replace(',', '.')
 
 
-def valor_atributo(v):
-    return str(int(v)) if float(v).is_integer() else num(v, 1 if abs(v) >= 100 else 3)
+def rotulo_contribuicao(c):
+    """Dummies só com o nome; demais com valor (2 casas), faixa e percentil calculados no core."""
+    if c['dummy']:
+        return c['rotulo']
+    return f'{c["rotulo"]} = {num(c["valor_atributo"])} ({c["faixa"]}, p{round(c["percentil"])})'
 
 
 def eixo_decimal(casas=2):
@@ -99,22 +111,23 @@ def grafico_series(df, ano, series):
     return (destaque + linhas + selecionada).properties(height=320)
 
 
-def grafico_barras(df, titulo_x, altura):
-    """Barras horizontais com sinal: df com 'rotulo', 'valor' (t/ha); ordem das linhas = ordem do df."""
+def grafico_barras(df, titulo_x, px_por_barra=40):
+    """Barras horizontais com sinal: df com 'rotulo', 'valor' (t/ha); ordem das linhas = ordem do df.
+    Altura proporcional ao número de barras, para que todo rótulo do eixo Y apareça."""
     df = df.assign(efeito=['Aumento' if v >= 0 else 'Redução' for v in df['valor']],
                    texto=[num(v, 2, sinal=True) for v in df['valor']])
     ordem = list(df['rotulo'])
     base = alt.Chart(df).encode(
-        y=alt.Y('rotulo:N', sort=ordem, title=None, axis=alt.Axis(labelLimit=360)),
+        y=alt.Y('rotulo:N', sort=ordem, title=None, axis=alt.Axis(labelLimit=560, labelOverlap=False)),
         x=alt.X('valor:Q', title=titulo_x, axis=eixo_decimal(2)),
         tooltip=[alt.Tooltip('rotulo:N', title='Atributo'), alt.Tooltip('texto:N', title='Contribuição (t/ha)')])
-    barras = base.mark_bar(height=18, cornerRadius=2).encode(
+    barras = base.mark_bar(height=22, cornerRadius=2).encode(
         color=alt.Color('efeito:N', scale=alt.Scale(domain=list(COR_EFEITO), range=list(COR_EFEITO.values())),
                         legend=alt.Legend(title=None, orient='top')))
     pos = base.transform_filter(alt.datum.valor >= 0).mark_text(align='left', dx=4, color=tinta()).encode(text='texto:N')
     neg = base.transform_filter(alt.datum.valor < 0).mark_text(align='right', dx=-4, color=tinta()).encode(text='texto:N')
     zero = alt.Chart(pd.DataFrame({'x': [0]})).mark_rule(color='#9a9a94').encode(x='x:Q')
-    return (barras + zero + pos + neg).properties(height=altura)
+    return (barras + zero + pos + neg).properties(height=px_por_barra * len(df))
 
 
 def frase(e):
@@ -143,6 +156,7 @@ def aba_municipio(code, nome, ano):
         st.altair_chart(grafico_series(core.historico(code), ano, {'observado_t_ha': 'Observado',
                                                                    'previsto_t_ha': 'Previsto',
                                                                    'tendencia_t_ha': 'Tendência'}), width='stretch')
+        st.caption(LEGENDA_TENDENCIA)
         return
 
     erro = e['previsto_t_ha'] - e['observado_t_ha']
@@ -157,6 +171,7 @@ def aba_municipio(code, nome, ano):
     st.altair_chart(grafico_series(core.historico(code), ano, {'observado_t_ha': 'Observado',
                                                                'previsto_t_ha': 'Previsto',
                                                                'tendencia_t_ha': 'Tendência'}), width='stretch')
+    st.caption(LEGENDA_TENDENCIA)
 
     st.markdown('##### Por que esta previsão?')
     st.write(frase(e))
@@ -164,32 +179,32 @@ def aba_municipio(code, nome, ano):
                f'+ desvio ({num(e["previsto_desvio_t_ha"], sinal=True)}) t/ha. O desvio parte do valor base do modelo '
                f'({num(e["base_t_ha"], sinal=True)} t/ha) e soma as contribuições SHAP abaixo.')
     contrib = pd.DataFrame(
-        [{'rotulo': f'{c["rotulo"]} = {valor_atributo(c["valor_atributo"])}', 'valor': c['contribuicao_t_ha']}
+        [{'rotulo': rotulo_contribuicao(c), 'valor': c['contribuicao_t_ha']}
          for c in e['contribuicoes']] + [{'rotulo': e['outros']['rotulo'], 'valor': e['outros']['contribuicao_t_ha']}])
-    st.altair_chart(grafico_barras(contrib, 'Contribuição para o desvio em relação à tendência (t/ha)', 330),
+    st.altair_chart(grafico_barras(contrib, 'Contribuição para o desvio em relação à tendência (t/ha)'),
                     width='stretch')
 
     st.markdown('##### Contribuição por grupo de atributos')
     grupos = core.contribuicao_por_grupo(code, ano)
     st.altair_chart(grafico_barras(pd.DataFrame({'rotulo': list(grupos), 'valor': list(grupos.values())}),
-                                   'Soma das contribuições do grupo (t/ha)', 190), width='stretch')
+                                   'Soma das contribuições do grupo (t/ha)'), width='stretch')
 
 
 def aba_regional(zona_padrao, ano_padrao, zonas):
     c1, c2 = st.columns(2)
-    zona = c1.selectbox('Zona climática', zonas, index=zonas.index(zona_padrao), format_func=ZONAS.get, key='zona')
+    zona = c1.selectbox('Zona climática', zonas, index=zonas.index(zona_padrao), format_func=rotulo_zona, key='zona')
     ano = c2.selectbox('Safra', core.ANOS, index=core.ANOS.index(ano_padrao), key='safra_regional')
     r = core.resumo_zona_ano(zona, ano)
     m1, m2, m3, m4, m5 = st.columns(5)
     m1.metric('Observado', f'{num(r["observado_t_ha"])} t/ha')
     m2.metric('Previsto', f'{num(r["previsto_t_ha"])} t/ha')
-    m3.metric('Tendência', f'{num(r["tendencia_t_ha"])} t/ha')
+    m3.metric('Tendência (geral)', f'{num(r["tendencia_t_ha"])} t/ha')
     m4.metric('Municípios', milhar(r['n_municipios']))
     m5.metric('Área plantada', f'{milhar(r["area_ha"])} ha')
     st.altair_chart(grafico_series(serie_zona(zona), ano, {'observado_t_ha': 'Observado', 'previsto_t_ha': 'Previsto'}),
                     width='stretch')
     st.caption('Médias da zona ponderadas pela área plantada dos municípios com previsão em cada safra. '
-               'A zona AF (3 municípios) está agrupada em AM.')
+               'A zona Af (3 municípios) está agrupada em Am.')
 
 
 def aba_sobre():
@@ -204,7 +219,7 @@ def aba_sobre():
         f'- **Modelo:** XGBoost (modelo geral, todas as zonas), hiperparâmetros do artigo original: '
         f'{hp["n_estimators"]} árvores, profundidade {hp["max_depth"]}, taxa de aprendizado {num(hp["learning_rate"], 1)}.\n'
         f'- **Tendência:** reta ajustada na média anual nacional ponderada pela área, usando só as safras de treino.\n'
-        f'- **Atributos:** {meta["n_atributos"]}: clima e índices de vegetação de setembro a março, ONI, estado, '
+        f'- **{meta["n_atributos"]} atributos:** clima e índices de vegetação de setembro a março, ONI, estado, '
         f'zona climática e rendimento da safra anterior sem tendência.\n'
         f'- **Explicação:** valores SHAP (TreeExplainer) do modelo de cada safra sobre as suas próprias previsões.')
 
@@ -266,4 +281,5 @@ def main():
         aba_sobre()
 
 
-main()
+if __name__ == '__main__':
+    main()

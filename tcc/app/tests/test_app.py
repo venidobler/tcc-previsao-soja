@@ -8,6 +8,7 @@ from streamlit.testing.v1 import AppTest
 APP = Path(__file__).resolve().parents[1] / 'streamlit_app.py'
 sys.path.insert(0, str(APP.parent))
 import core  # noqa: E402
+import streamlit_app as app  # noqa: E402  (main() só roda como __main__)
 
 
 def abrir():
@@ -44,6 +45,11 @@ def test_rs_tupancireta_2012_mostra_valores_do_artigo(tupancireta):
     textos = ' '.join(md.value for md in at.markdown)
     assert 'A previsão ficou 1,09 t/ha abaixo da tendência.' in textos
     assert 'evapotranspiração potencial (jan) e GLI (jan)' in textos
+    assert any('ajustada só com as safras anteriores' in c.value for c in at.caption)
+    assert 'Tendência (geral)' in [m.label for m in at.metric]
+    zonas = at.selectbox(key='zona')
+    assert zonas.value == 'CFA' and 'Cfa: subtropical úmido, verão quente' in zonas.options
+    assert not any('−0,00' in m.value for m in at.metric)
 
 
 def test_sobre_o_modelo_mostra_metricas_do_artigo():
@@ -53,3 +59,21 @@ def test_sobre_o_modelo_mostra_metricas_do_artigo():
     assert m['RMSE'] == '0,428 t/ha'
     assert m['R² agregado (zona × safra)'] == '0,768'
     assert any('1.233 municípios' in md.value for md in at.markdown)
+    assert any('**134 atributos:**' in md.value for md in at.markdown)
+
+
+def test_num_nunca_mostra_menos_zero():
+    assert app.num(-0.001) == '0,00'
+    assert app.num(-0.004, sinal=True) == '0,00'
+    assert app.num(0, sinal=True) == '0,00'
+    assert app.num(-0.006) == '−0,01'
+    assert app.num(0.8253, sinal=True) == '+0,83'
+
+
+def test_rotulo_contribuicao():
+    dummy = {'rotulo': 'Estado: Rio Grande do Sul', 'dummy': True, 'valor_atributo': 1.0,
+             'percentil': None, 'faixa': None}
+    assert app.rotulo_contribuicao(dummy) == 'Estado: Rio Grande do Sul'
+    continuo = {'rotulo': 'Déficit hídrico (fev)', 'dummy': False, 'valor_atributo': 3.1904,
+                'percentil': 72.4, 'faixa': 'alto'}
+    assert app.rotulo_contribuicao(continuo) == 'Déficit hídrico (fev) = 3,19 (alto, p72)'
