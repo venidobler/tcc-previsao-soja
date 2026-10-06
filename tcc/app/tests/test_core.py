@@ -57,9 +57,29 @@ def test_listar_municipios():
     m = core.listar_municipios()
     assert len(m) == 1233 and m['CODE'].is_unique
     assert not set(m['CODE']) & SEM_INDICES_VEGETACAO
-    assert list(m.columns) == ['CODE', 'nome', 'STATE', 'ZONA']
-    assert m[['STATE', 'nome']].equals(m[['STATE', 'nome']].sort_values(['STATE', 'nome']).reset_index(drop=True))
+    assert list(m.columns) == ['CODE', 'nome', 'STATE', 'UF', 'ZONA', 'codigo_ibge']
+    assert m['STATE'].is_monotonic_increasing
+    assert all(g['nome'].map(core.normalizar).is_monotonic_increasing for _, g in m.groupby('STATE'))
     assert set(m['ZONA']) == {'AM', 'AW', 'CFA', 'CFB', 'CWA', 'CWB'}  # AF agrupada em AM
+
+
+@pytest.mark.parametrize('nome, uf, codigo', [('Tupanciretã', 'RS', 4322202), ('Tibagi', 'PR', 4127502)])
+def test_nomes_casam_com_o_ibge(nome, uf, codigo):
+    m = core.listar_municipios()
+    sel = m[(m['nome'] == nome) & (m['UF'] == uf)]
+    assert len(sel) == 1 and sel['codigo_ibge'].iat[0] == codigo
+
+
+def test_casamento_ibge_cobre_quase_todos():
+    m = core.listar_municipios()
+    assert m['codigo_ibge'].notna().sum() >= 1230
+    assert not m['codigo_ibge'].dropna().duplicated().any()
+
+
+def test_metricas_gerais_batem_com_o_artigo():
+    met = core.metricas_gerais()
+    assert (round(met['R2'], 3), round(met['RMSE_t_ha'], 3), round(met['R2_agregado'], 3)) == (0.547, 0.428, 0.768)
+    assert met['n_linhas'] == 12187 and met['n_municipios'] == 1233 and met['pares_zona_ano'] == 60
 
 
 def test_historico_cobre_2011_2020(tupancireta):
