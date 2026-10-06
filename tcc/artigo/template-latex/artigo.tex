@@ -1,0 +1,488 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath}
+\usepackage[section]{placeins}
+
+\sloppy
+
+\title{Previsão Explicável da Produtividade da Soja em Escala Municipal com Aprendizado de Máquina}
+
+\author{Venícius Rocha Dobler\inst{1}, Vinicius Tessele\inst{1}}
+
+\address{Faculdade Donaduzzi\\
+  Toledo - PR - Brasil
+  \email{doblerveni@gmail.com}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{resumo}
+Este trabalho replica o estudo de von Bloh et al. (2023), que prevê o rendimento da soja em 1.243
+municípios brasileiros entre 2001 e 2020 com dados climáticos, de satélite e do índice de El Niño,
+e o estende com uma avaliação temporal mais rigorosa e com
+explicabilidade. A replicação reproduziu o resultado original (R² de 0,58) e revelou divergências
+entre o artigo e o código publicado. Entre as correções testadas, só a troca da tendência
+fornecida na base por uma tendência ajustada nos anos de treino teve efeito, reduzindo o viés
+das previsões. Em uma janela expansiva de 2011 a 2020, o XGBoost alcançou R² de 0,55 no nível
+municipal e de 0,77 agregado por zona climática, e um modelo único superou modelos separados por
+zona. O método SHAP indicou que o clima responde por 41\% da contribuição às previsões, os
+índices de vegetação por 28\% e o rendimento da safra anterior por 21\%, concentrados em janeiro
+e fevereiro. O modelo final foi preparado para uma ferramenta de apoio à decisão.
+\end{resumo}
+
+\begin{abstract}
+This work replicates the study by von Bloh et al. (2023), which forecasts soybean yield in 1,243
+Brazilian municipalities from 2001 to 2020 using climate, satellite and El Niño data, and extends
+it with a stricter temporal evaluation and explainability. The
+replication reproduced the original result (R² of 0.58) and revealed divergences between the
+paper and the published code. Among the corrections tested, only replacing the trend supplied in
+the dataset with a trend fitted on training years had an effect, reducing prediction bias. In an
+expanding window from 2011 to 2020, XGBoost reached an R² of 0.55 at the municipal level and 0.77
+aggregated by climate zone, and a single model outperformed separate models per zone. The SHAP
+method indicated that climate accounts for 41\% of the contribution to predictions, vegetation
+indices for 28\% and previous-season yield for 21\%, concentrated in January and February. The
+final model was prepared for a decision-support tool.
+\end{abstract}
+
+\section{Introdução}
+
+O Brasil fornece cerca de metade da soja exportada no mundo, e sete estados concentram 86\% da
+produção nacional \cite{vonbloh2023}. Estiagens como as que atingiram o Sul do país em 2012, 2020
+e 2022 provocam quebras de safra que afetam o planejamento de governos, produtores e mercados. A
+estimativa do rendimento antes da colheita é, por isso, uma informação estratégica, mas ainda
+depende principalmente de levantamentos de campo conduzidos por órgãos oficiais.
+
+O aprendizado de máquina tem se mostrado uma alternativa viável para essa tarefa, combinando
+dados agrícolas, climáticos e de sensoriamento remoto \cite{vanklompenburg2020}. Em escala
+nacional, um estudo treinou modelos com 20 anos de dados de 1.243 municípios e disponibilizou
+publicamente a base e o código utilizados \cite{vonbloh2023}. Sobre essa mesma base, mostrou-se
+depois que modelos calibrados por zona climática superariam um modelo único para todo o
+território \cite{azevedo2026}. Em um estudo preliminar conduzido pelo autor com 149 municípios do
+Paraná e apenas variáveis climáticas, o coeficiente de determinação ficou em torno de 0,25, o que
+reforça a importância dos índices de vegetação presentes nessa base.
+
+Persistem, contudo, três lacunas. A primeira é de reprodutibilidade: a disponibilização de dados
+e código não garante que o protocolo descrito no artigo seja o executado. A segunda é de
+validação: no estudo de origem, a tendência de longo prazo do rendimento chega pronta na base, sem
+o procedimento que a gerou, e a avaliação deixa um ano de fora por vez, de modo que anos
+posteriores ao de teste participam do treinamento. A terceira é de interpretação: nenhum dos
+trabalhos explica por que o modelo produz cada previsão, o que limita a confiança de quem precisa
+usá-la para decidir.
+
+Este trabalho replica o estudo de \cite{vonbloh2023} com os modelos Random Forest e XGBoost,
+verifica o efeito de cada correção do protocolo em uma avaliação que nunca utiliza informação
+futura, compara um modelo geral com modelos por zona climática e aplica o método SHAP às
+previsões do modelo final. O objetivo é verificar se o desempenho relatado se sustenta sob essa
+avaliação, identificar quais variáveis mais influenciam o rendimento previsto em cada estado e
+preparar as previsões e suas explicações para uma ferramenta de apoio à decisão.
+
+\section{Fundamentação Teórica}
+
+\subsection{Aprendizado de máquina na previsão de safras}
+
+O aprendizado de máquina reúne técnicas que aprendem padrões a partir de dados, sem que as regras
+sejam programadas explicitamente \cite{russell2021,hastie2009}. Na agricultura, essas técnicas
+são usadas para estimar o rendimento a partir de variáveis climáticas, de solo, de manejo e de
+sensoriamento remoto. Uma revisão sistemática da literatura indica que os modelos baseados em
+árvores de decisão estão entre os mais utilizados nesse domínio e que a qualidade das variáveis
+de entrada costuma pesar mais do que a escolha do algoritmo \cite{vanklompenburg2020}.
+
+O Random Forest combina muitas árvores de decisão treinadas sobre amostras distintas dos dados e
+das variáveis, o que reduz a variância e o sobreajuste \cite{breiman2001}. O XGBoost também
+utiliza árvores, mas as constrói de forma sequencial, em que cada nova árvore corrige os erros das
+anteriores por otimização do gradiente, com bom desempenho em dados tabulares \cite{chen2016}.
+Ambos são adotados neste trabalho por estarem entre os modelos avaliados nos estudos de
+referência e por permitirem o cálculo exato e eficiente das explicações pelo método SHAP.
+
+\subsection{Clima, sensoriamento remoto e produtividade da soja}
+
+O rendimento da soja depende das condições de chuva, temperatura e radiação ao longo do ciclo,
+que no Brasil vai da semeadura, em setembro, à colheita, entre fevereiro e março. Índices
+derivados desses dados resumem o estresse sofrido pela cultura, como a contagem de dias com
+temperatura máxima acima de 32 °C, os índices padronizados de precipitação e de temperatura e o
+balanço hídrico calculado a partir da evapotranspiração \cite{vonbloh2023}. Sobre esse regime
+local atua o fenômeno El Niño-Oscilação Sul, cuja fase La Niña está associada a estiagens e
+perdas de rendimento no Sul do país \cite{justino2026}.
+
+O sensoriamento remoto acrescenta uma medida direta do estado da lavoura. Índices de vegetação
+como o NDVI e o EVI, calculados a partir da refletância nas faixas do vermelho e do
+infravermelho próximo, acompanham o desenvolvimento da biomassa ao longo da safra
+\cite{jackson1991}. Quando combinados a dados climáticos, esses índices elevam de forma
+consistente o desempenho da previsão em escala municipal. No Paraná, um Random Forest com índices
+de vegetação e precipitação obteve coeficiente de determinação de 0,69 quando validado em uma
+safra não utilizada no treino \cite{mohite2023}.
+
+\subsection{Validação temporal e vazamento de dados}
+
+O vazamento de dados ocorre quando informação que não estaria disponível no momento da previsão
+participa do treinamento ou do pré-processamento do modelo, produzindo um erro artificialmente
+baixo. Em séries temporais, a principal precaução é garantir que o conjunto de teste seja
+composto apenas por períodos posteriores aos de treino. Essa precaução se estende às etapas de
+transformação: a remoção da tendência tecnológica do rendimento, comum em estudos de safra
+\cite{guarin2020}, só preserva a validade da avaliação se a tendência for estimada exclusivamente
+com os anos de treino. Parte dos estudos da área não preserva a ordem temporal na divisão dos
+dados, o que compromete a comparação entre resultados \cite{azevedo2026}.
+
+\subsection{Explicabilidade de modelos}
+
+Os conjuntos de árvores são modelos de caixa-preta, cuja lógica interna não é diretamente
+inspecionável. A Inteligência Artificial Explicável reúne métodos que tornam as decisões desses
+modelos compreensíveis a seres humanos \cite{adadi2018}, distinguindo explicações globais, que
+descrevem o comportamento médio do modelo, de explicações locais, que justificam uma previsão
+individual \cite{molnar2022}. O método SHAP, fundamentado nos valores de Shapley da teoria dos
+jogos, atribui a cada variável uma parcela da diferença entre a previsão e um valor de referência
+e unifica abordagens anteriores, como o LIME \cite{lundberg2017,ribeiro2016}. Para modelos
+baseados em árvores, o algoritmo TreeSHAP calcula esses valores de forma exata e em tempo
+polinomial \cite{lundberg2020}, o que viabiliza explicar milhares de previsões municipais. Essa
+camada de explicação é o que transforma uma estimativa numérica em um instrumento de apoio à
+decisão \cite{chagas2025}.
+
+\subsection{Trabalhos relacionados}
+
+O estudo de \cite{vonbloh2023} avaliou regressão linear, Random Forest, XGBoost, redes neurais e
+redes LSTM sobre a base de 1.243 municípios. No nível municipal, os coeficientes de determinação
+ficaram entre 0,58 e 0,65, com erro relativo acima de 20\% no Sul do país e, no Rio Grande do
+Sul, acima de 30\% no sul do estado e abaixo de 5\% no norte. A validação deixou um ano de fora
+por vez e dividiu os demais aleatoriamente entre treino e validação. O trabalho de
+\cite{azevedo2026} reutilizou essa base com divisão cronológica, treinando até 2018 e testando em
+2019 e 2020, e comparou quatro cenários. O melhor resultado, com coeficiente de determinação de
+0,83 sobre o rendimento agregado por região, foi obtido por uma rede neural calibrada por zona
+climática. Resultado semelhante foi obtido com 15 municípios do Paraná e dados de satélite
+\cite{mohite2023}. Nenhum desses trabalhos verifica a reprodutibilidade do protocolo publicado
+nem explica as previsões produzidas, e é nessa combinação que se posiciona o presente estudo.
+
+\section{Metodologia}
+
+\subsection{Tipo de pesquisa}
+
+Trata-se de uma pesquisa aplicada, de abordagem quantitativa, conduzida como estudo de replicação
+com extensão. Quanto aos objetivos, é explicativa, pois além de reproduzir as previsões investiga
+quais variáveis determinam cada resultado.
+
+\subsection{Etapas do trabalho}
+
+O trabalho foi executado em quatro fases sucessivas, seguidas da análise de explicabilidade e da
+preparação da ferramenta, conforme a Figura \ref{fig:fluxograma}. Cada fase só foi iniciada após
+a anterior ser verificada.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fluxograma_metodologia.pdf}
+  \caption{Fluxograma das etapas metodológicas. Fonte: elaborado pelo autor.}
+  \label{fig:fluxograma}
+\end{figure}
+
+\subsection{Dados}
+
+A base de dados é a disponibilizada publicamente por \cite{vonbloh2023}, sob licença aberta.
+Ela contém 24.860 registros, correspondentes a 1.243 municípios de Mato Grosso, Mato Grosso do
+Sul, Paraná, Goiás, Rio Grande do Sul, Minas Gerais e Bahia ao longo de 20 safras (2001 a 2020).
+A variável-alvo é o rendimento da soja, obtido do IBGE. Cada registro traz 17 variáveis para cada
+um dos sete meses do ciclo, de setembro a março: radiação solar, temperaturas mínima e máxima,
+dias quentes, precipitação acumulada, dias de pouca chuva, índices padronizados de precipitação e
+de temperatura, evapotranspiração, déficit e excedente hídricos, os índices de vegetação NDVI,
+EVI, CVI e GLI do satélite MODIS e o índice ONI do El Niño. Completam a base a área plantada, o
+estado, a zona climática de Köppen de cada município e uma tendência nacional do rendimento, com
+um valor por ano, cujo procedimento de cálculo não acompanha o repositório.
+
+\subsection{Tecnologias e ferramentas}
+
+O desenvolvimento foi feito em Python, com pandas e NumPy para manipulação dos dados,
+scikit-learn e XGBoost para os modelos, a biblioteca SHAP para a explicabilidade e Matplotlib
+para as figuras. O modelo final foi salvo com joblib para uso na ferramenta, construída em
+Streamlit. A execução ocorreu em ambiente local, no Visual Studio Code, com o código versionado em
+Git.
+
+\subsection{Procedimentos de desenvolvimento}
+
+Na fase 1, de replicação fiel, o código original foi reproduzido sem alterações de método:
+registros sem área plantada foram descartados, valores ausentes foram preenchidos com o valor da
+coluna anterior do mesmo registro, estado e zona climática viraram variáveis binárias e a
+avaliação deixou um ano de fora por vez, treinando com os demais 19. O modelo aprende o desvio do
+rendimento em relação à tendência nacional fornecida, que é somada de volta à previsão. Foram
+mantidos os hiperparâmetros do repositório, com cinco sementes aleatórias no Random Forest. As
+divergências entre o artigo e o código foram registradas e quantificadas.
+
+Na fase 2, quatro correções foram aplicadas de forma cumulativa, para medir o efeito isolado de
+cada uma, com treino de 2001 a 2018 e teste em 2019 e 2020: divisão cronológica (C1); imputação
+pelo valor da mesma variável no ano anterior do mesmo município, com a remoção dos dez municípios
+sem índices de vegetação (C2); substituição da tendência fornecida por uma reta ajustada na média
+anual do rendimento ponderada pela área plantada, usando somente os anos de treino (C3); e
+inclusão do rendimento da safra anterior como atributo (C4).
+
+Como dois anos de teste se mostraram insuficientes para conclusões estáveis, a fase 3 adotou como
+avaliação principal uma janela expansiva: para cada ano $t$ de 2011 a 2020, o modelo é treinado
+com as safras até $t-1$ e testado em $t$, e as métricas são calculadas com as dez previsões
+anuais reunidas. Nessa avaliação foram comparadas as duas tendências, duas formas do rendimento
+da safra anterior (bruto e sem tendência) e dois cenários: um modelo geral para todos os
+municípios e um modelo para cada zona climática, com a zona Af, de apenas três municípios,
+agrupada à zona Am.
+
+Na fase 4 foram testados, sobre a melhor configuração, um filtro de valores discrepantes aplicado
+somente ao treino e o ajuste de hiperparâmetros por busca aleatória com validação cruzada por ano
+restrita às safras de 2002 a 2010, anteriores a todos os anos de teste. Sobre o modelo final
+aplicou-se o TreeSHAP às previsões fora da amostra da janela expansiva, isto é, cada previsão do
+ano $t$ foi explicada pelo modelo treinado até $t-1$. A importância de cada grupo de variáveis foi
+medida pela média do valor absoluto da soma dos valores SHAP do grupo. Por fim, o modelo foi
+treinado com todas as safras e salvo para a ferramenta, em que o usuário seleciona um município e
+obtém a previsão e os fatores que a determinaram.
+
+\subsection{Forma de avaliação}
+
+O desempenho foi medido pelo coeficiente de determinação (R\textsuperscript{2}), pela raiz do
+erro quadrático médio (RMSE), pelo RMSE relativo à média observada (rRMSE), pelo erro médio
+absoluto (MAE) e pelo viés médio, em t/ha. As métricas foram calculadas no nível municipal e
+também no nível agregado, com previsões e observações de cada zona climática e ano resumidas por
+média ponderada pela área plantada, como em \cite{azevedo2026}. A replicação foi considerada
+bem-sucedida se os resultados ficassem próximos dos relatados no artigo original.
+
+\subsection{Aspectos éticos}
+
+A pesquisa utiliza apenas dados públicos e agregados por município, sem envolvimento de seres
+humanos, e não requer submissão a Comitê de Ética em Pesquisa. A base de origem e o código
+produzido são de acesso aberto, o que favorece a reprodutibilidade.
+
+\section{Resultados e Discussão}
+
+\subsection{Replicação}
+
+A replicação reproduziu o desempenho relatado (Tabela \ref{tab:replicacao}). O XGBoost alcançou
+R\textsuperscript{2} de 0,583 contra 0,59 no artigo, e o Random Forest ficou entre 0,573 e 0,579
+contra 0,58, com RMSE de 0,46 a 0,47 t/ha e rRMSE em torno de 17\%. Cerca de 0,08 desse
+R\textsuperscript{2} vem da própria tendência nacional: sem somá-la, o coeficiente cai para 0,48
+a 0,50, pois parte do acerto consiste em reproduzir o nível médio de cada ano.
+
+\begin{table}[ht]
+\centering
+\caption{Replicação do protocolo original (20 anos, deixando um ano de fora por vez).}
+\label{tab:replicacao}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccc}
+\hline
+Modelo & Meses & R\textsuperscript{2} & RMSE (t/ha) & rRMSE (\%) & R\textsuperscript{2} sem tendência \\
+\hline
+Random Forest & set. a mar. & 0,573 & 0,468 & 17,3 & 0,489 \\
+Random Forest & set. a fev. & 0,579 & 0,465 & 17,2 & 0,496 \\
+XGBoost & set. a mar. & 0,583 & 0,462 & 17,1 & 0,501 \\
+XGBoost & set. a fev. & 0,562 & 0,474 & 17,5 & 0,476 \\
+\hline
+\multicolumn{2}{l}{Artigo original (RF / XGBoost)} & 0,58 / 0,59 & $\approx$0,46 & $\approx$17 & -- \\
+\hline
+\end{tabular}}
+\end{table}
+
+A leitura do código revelou divergências em relação ao artigo. A função que deveria selecionar
+os meses de cada previsão não retorna valor, de modo que todos os meses de setembro a março são
+sempre usados, embora o artigo descreva a estimativa de fim de safra com dados até fevereiro. O
+fato de o XGBoost ficar mais próximo do valor publicado com setembro a março é um indício de que
+o resultado original foi gerado assim. O preenchimento de ausentes ao longo das colunas faz com
+que, nos dez municípios sem índices de vegetação, as 28 colunas desses índices recebam uma
+contagem de dias secos, afetando 195 registros, e que o índice de precipitação de setembro seja
+preenchido com o de março em três registros. Além disso, o script principal importa um módulo
+inexistente e o número de repetições usado no artigo não é informado.
+
+\subsection{Efeito das correções}
+
+A Tabela \ref{tab:correcoes} mostra o efeito acumulado das correções no XGBoost. A divisão
+cronológica e a nova imputação praticamente não alteraram o resultado, indicando que o uso de
+anos futuros no treino e os erros de preenchimento, embora presentes, não inflavam o desempenho.
+A troca da tendência elevou o R\textsuperscript{2} de 0,49 para 0,64. A causa é o viés: a
+tendência fornecida fica abaixo dos rendimentos da amostra nos primeiros anos e acima no fim, e o
+modelo superestimou 2019 e 2020 em 0,22 t/ha em média, valor que caiu para 0,02 t/ha com a reta
+ajustada no treino. Incluir o rendimento bruto da safra anterior piorou o resultado, porque esse
+valor carrega o nível da tendência enquanto o alvo é o desvio em relação a ela.
+
+\begin{table}[ht]
+\centering
+\caption{Correções cumulativas no XGBoost (treino até 2018, teste em 2019 e 2020).}
+\label{tab:correcoes}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\hline
+Configuração & R\textsuperscript{2} & RMSE (t/ha) & rRMSE (\%) & MAE (t/ha) & Viés (t/ha) \\
+\hline
+B0: protocolo original & 0,481 & 0,524 & 17,1 & 0,396 & +0,220 \\
+C1: divisão cronológica & 0,481 & 0,524 & 17,0 & 0,398 & +0,228 \\
+C2: imputação pelo ano anterior & 0,492 & 0,519 & 16,9 & 0,394 & +0,245 \\
+C3: tendência ajustada no treino & 0,642 & 0,436 & 14,2 & 0,332 & +0,021 \\
+C4: safra anterior bruta & 0,566 & 0,480 & 15,6 & 0,359 & +0,164 \\
+\hline
+\end{tabular}}
+\end{table}
+
+O ganho da tendência corrigida em 2019 e 2020, no entanto, não se repetiu com a mesma intensidade
+nos demais anos. Na janela expansiva, a reta ajustada no treino teve R\textsuperscript{2} maior
+em 5 dos 10 anos no XGBoost e em 6 dos 10 no Random Forest, com ganho agregado de cerca de 0,05
+(de 0,473 para 0,525 no XGBoost). As duas tendências erram em sentidos opostos
+(Figura \ref{fig:vies}): a fornecida superestima o rendimento em 0,13 t/ha em média, e a reta o
+subestima em 0,07 t/ha, sobretudo nos anos de salto de produtividade. A justificativa para a
+correção é, portanto, metodológica: ela é reprodutível e não usa informação futura, com
+desempenho igual ou um pouco superior. A diferença entre as duas tendências supera a diferença
+entre os dois algoritmos, o que mostra que a escolha da tendência pesa tanto quanto a escolha do
+modelo. Já o rendimento da safra anterior sem tendência, que piorava o resultado em 2019 e 2020,
+melhorou a janela expansiva (de 0,521 para 0,547 no XGBoost) e foi mantido.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{e_vies_janela_expansiva.pdf}
+  \caption{Viés médio por ano de teste na janela expansiva, com a tendência fornecida na base e
+  com a reta ajustada nos anos de treino. Fonte: elaborado pelo autor.}
+  \label{fig:vies}
+\end{figure}
+
+\subsection{Modelo geral e modelos por zona climática}
+
+Ao contrário do relatado por \cite{azevedo2026}, os modelos por zona climática não superaram o
+modelo geral (Tabela \ref{tab:zonas}). Em 48 comparações por zona, envolvendo os dois algoritmos,
+as duas formas de avaliação e a presença ou não do rendimento da safra anterior, o modelo por
+zona venceu apenas 3, todas por margens pequenas. A perda ocorreu também nas zonas maiores,
+Cfa e Cfb, o que indica que o problema não é só a menor quantidade de treino das zonas pequenas:
+o modelo geral já recebe estado e zona como variáveis e, assim, aprende as diferenças regionais
+aproveitando os dados de todo o país. A divergência com o estudo de referência pode decorrer das
+diferenças de protocolo, que usou redes neurais, hiperparâmetros ajustados e métricas apenas
+agregadas por região.
+
+\begin{table}[ht]
+\centering
+\caption{Modelo geral (G) e modelos por zona climática (Z), com o rendimento da safra anterior sem
+tendência, na janela expansiva 2011--2020.}
+\label{tab:zonas}
+\small
+\begin{tabular}{llcccc}
+\hline
+Modelo & Cenário & R\textsuperscript{2} & RMSE (t/ha) & MAE (t/ha) & R\textsuperscript{2} agregado \\
+\hline
+Random Forest & G & 0,520 & 0,441 & 0,330 & 0,732 \\
+Random Forest & Z & 0,488 & 0,455 & 0,341 & 0,276 \\
+XGBoost & G & 0,547 & 0,428 & 0,319 & 0,768 \\
+XGBoost & Z & 0,395 & 0,495 & 0,342 & $-$1,782 \\
+\hline
+\end{tabular}
+\end{table}
+
+As piores perdas do cenário por zona concentraram-se nas zonas Cwa e Cwb, que ficam inteiramente
+em Minas Gerais e têm menos de 60 municípios cada. Nelas, registros isolados, como um rendimento
+de 8.000 kg/ha em 5 ha plantados em Sete Lagoas (MG) em 2005, dominaram as árvores de modelos
+treinados com poucas centenas de linhas, enquanto no modelo geral esse efeito se diluiu.
+
+\subsection{Modelo final}
+
+O modelo final é o XGBoost geral, com os hiperparâmetros originais, a tendência ajustada no
+treino e o rendimento da safra anterior sem tendência. Na janela expansiva, obteve
+R\textsuperscript{2} de 0,547, RMSE de 0,428 t/ha, rRMSE de 14,3\% e MAE de 0,319 t/ha no nível
+municipal, e R\textsuperscript{2} de 0,768 com rRMSE de 5,3\% no nível agregado. Pelos critérios
+definidos antes da execução, o filtro de discrepantes e os hiperparâmetros ajustados seriam
+mantidos, mas ambos empataram com a configuração simples na janela expansiva, com diferenças de
+RMSE de 0,0003 e 0,0011 t/ha, e pioraram o teste fixo e o nível agregado. Adotou-se, por
+parcimônia, a configuração mais simples. O ganho de 10\% na validação cruzada obtido pelo ajuste
+não se transferiu para os anos de teste, o que sugere que cinco anos de validação levam a busca a
+se ajustar ao próprio período.
+
+O desempenho variou entre estados. Na configuração com a tendência corrigida (C3), em 2019 e
+2020, o R\textsuperscript{2} do XGBoost foi de 0,64 no Rio Grande do Sul, 0,58 no Paraná e 0,51 em
+Mato Grosso do Sul, e negativo em Mato Grosso ($-$0,12), onde a variação do rendimento entre
+municípios é pequena e o erro relativo baixo convive com pouca capacidade de explicar essa
+variação. No nível agregado, o desempenho do modelo geral se aproxima
+do relatado por \cite{azevedo2026}, mas a comparação deve considerar que a agregação por região
+compensa erros municipais de sinais opostos.
+
+\subsection{Explicabilidade}
+
+As 12.187 previsões fora da amostra mostram que o clima responde por 41,0\% da contribuição média
+às previsões, os índices de vegetação por 28,2\%, o rendimento da safra anterior por 20,6\%, a
+localização por 6,1\% e o ONI por 4,1\%. O baixo peso da localização indica que o modelo não
+se apoia apenas em reconhecer o estado. O peso do clima é maior no Rio Grande do Sul (0,267 t/ha), estado
+mais sujeito a estiagens, e o dos índices de vegetação é maior no Paraná e no Rio Grande do Sul e
+menor em Goiás (Figura \ref{fig:grupos}).
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{a_importancia_grupo_estado.pdf}
+  \caption{Importância de cada grupo de variáveis por estado, medida pela média do valor absoluto
+  da soma dos valores SHAP do grupo. Fonte: elaborado pelo autor.}
+  \label{fig:grupos}
+\end{figure}
+
+A contribuição se concentra em janeiro (0,161 t/ha) e fevereiro (0,124 t/ha), meses de floração e
+enchimento de grãos, enquanto setembro a novembro somam cerca de 0,02 t/ha cada
+(Figura \ref{fig:meses}). Individualmente, os atributos mais influentes são o rendimento da safra
+anterior, a evapotranspiração de fevereiro e janeiro, os índices GLI e NDVI de janeiro e o déficit
+hídrico de fevereiro (Figura \ref{fig:beeswarm}). Os sentidos são coerentes com a agronomia:
+índices de vegetação altos em janeiro elevam a previsão e déficits hídricos altos em fevereiro a
+reduzem. Como variáveis correlacionadas, como evapotranspiração e déficit ou NDVI e GLI, dividem
+a importância entre si, a leitura por grupo é mais robusta que a ordem dos atributos individuais.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{b_importancia_mes.pdf}
+  \caption{Importância agregada por mês do ciclo. Fonte: elaborado pelo autor.}
+  \label{fig:meses}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{c_beeswarm_top15.pdf}
+  \caption{Valores SHAP das 15 variáveis mais influentes. Cada ponto é uma previsão, e a cor
+  indica o valor da variável. Fonte: elaborado pelo autor.}
+  \label{fig:beeswarm}
+\end{figure}
+
+O baixo peso do ONI não significa que o El Niño seja irrelevante. Seu efeito chega ao modelo pelo
+clima e pela vegetação da própria safra, que já estão entre as variáveis, e, por ter um único
+valor por ano para todo o país, ele funciona em parte como um indicador do ano, e não como um
+efeito local. O resultado é coerente com o estudo preliminar do Paraná, em que o índice também
+pouco acrescentou isoladamente.
+
+As explicações locais mostram como a ferramenta poderá justificar uma previsão. Em Tupanciretã
+(RS), na seca de 2012, o modelo previu 1,83 t/ha para uma tendência de 2,91 t/ha, puxado para
+baixo pela evapotranspiração de janeiro ($-$0,21 t/ha), pelo GLI de janeiro ($-$0,14 t/ha) e pela
+evapotranspiração de fevereiro ($-$0,09 t/ha), como mostra a Figura \ref{fig:waterfall}. O
+rendimento observado, de 1,02 t/ha, foi ainda menor: o modelo acerta a direção das quebras, mas
+subestima sua intensidade. Em Tibagi (PR), em 2014, ano próximo da tendência, a previsão de 3,31
+t/ha para um observado de 3,00 t/ha foi elevada pelo bom rendimento da safra anterior (+0,25
+t/ha) e pelos índices GLI e NDVI de janeiro (+0,15 e +0,14 t/ha).
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{d_waterfall_tupancireta_2012.pdf}
+  \caption{Explicação local da previsão para Tupanciretã (RS) na safra de 2012. Os valores
+  referem-se ao desvio em relação à tendência, em t/ha. Fonte: elaborado pelo autor.}
+  \label{fig:waterfall}
+\end{figure}
+
+\subsection{Limitações}
+
+A tendência linear não acompanha os saltos de produtividade e a fornecida na base tem origem
+desconhecida, o que torna a escolha da tendência uma fonte relevante de incerteza. Os resultados
+do teste fixo se apoiam em apenas dois anos, motivo pelo qual a janela expansiva foi adotada como
+referência. Zonas climáticas e estados se sobrepõem na amostra, o que limita a separação entre os
+dois efeitos. Por fim, os valores SHAP descrevem associações aprendidas pelo modelo, e não
+relações de causa e efeito.
+
+\section{Conclusão}
+
+A replicação do estudo de \cite{vonbloh2023} reproduziu o desempenho publicado, mas mostrou que a
+disponibilidade de dados e código não garante a reprodutibilidade do protocolo: o código diverge
+do artigo na seleção de meses e no tratamento de ausentes, e a tendência usada não acompanha o
+repositório. Sob uma avaliação que nunca usa informação futura, a única correção com efeito
+relevante foi a da tendência, cujo ganho médio foi modesto, mas que torna o método reprodutível e
+elimina o viés de superestimação. O modelo geral superou os modelos por zona climática, e o
+XGBoost final alcançou R\textsuperscript{2} de 0,55 no nível municipal e de 0,77 no agregado por
+zona. A análise SHAP mostrou que o modelo se apoia sobretudo no balanço hídrico e no vigor da
+vegetação em janeiro e fevereiro, de forma coerente com o comportamento agronômico da cultura.
+Como trabalhos futuros, propõem-se a conclusão da ferramenta de apoio à decisão, a avaliação de
+formas de tendência que acompanhem os saltos de produtividade e a extensão da análise a safras
+posteriores a 2020.
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+
+\end{document}
