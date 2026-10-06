@@ -1,0 +1,59 @@
+{
+ "data_geracao": "2026-10-06T14:42:32",
+ "gerado_por": "tcc/08_exportar_ferramenta.py",
+ "protocolo": {
+  "avaliacao": "janela expansiva 2011–2020: para cada ano t, treino 2002…t−1 e teste em t",
+  "modelo": "XGBoost (tree_method exact), modelo geral (todas as zonas)",
+  "hiperparametros": {
+   "n_estimators": 70,
+   "max_depth": 4,
+   "learning_rate": 0.1,
+   "gamma": 4.5,
+   "reg_alpha": 3,
+   "reg_lambda": 1.5,
+   "subsample": 1.0,
+   "colsample_bytree": 1.0,
+   "min_child_weight": 1
+  },
+  "regra_discrepantes": "nenhuma",
+  "tendencia": "(b) reta na média anual nacional ponderada por SOY_AREA, ajustada em 2001…t−1",
+  "c4b": "YIELD da safra anterior menos a tendência (b) daquele ano",
+  "imputacao": "mesmo município no ano anterior; 10 municípios sem índices de vegetação removidos",
+  "shap": "TreeExplainer do modelo de cada ano t sobre as previsões de t (fora da amostra)"
+ },
+ "n_linhas": 12187,
+ "n_municipios": 1233,
+ "anos": [
+  2011,
+  2012,
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020
+ ],
+ "n_atributos": 134,
+ "unidades": {
+  "obs_kg_ha": "kg/ha",
+  "pred_kg_ha": "kg/ha",
+  "tendencia_kg_ha": "kg/ha",
+  "pred_desvio_t_ha": "t/ha",
+  "base_shap_t_ha": "t/ha",
+  "shap.parquet": "t/ha",
+  "SOY_AREA": "ha"
+ },
+ "relacoes": [
+  "pred_kg_ha = tendencia_kg_ha + 1000 * pred_desvio_t_ha",
+  "pred_desvio_t_ha = base_shap_t_ha + soma dos SHAP da linha"
+ ],
+ "zona": "CLIMATE_ZONE com AF agrupada em AM",
+ "metricas": {
+  "R2": 0.5469,
+  "RMSE_t_ha": 0.4282,
+  "R2_agr": 0.7678,
+  "pares_zona_ano": 60
+ }
+}

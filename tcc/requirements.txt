@@ -1,0 +1,10 @@
+# Dependências dos scripts do TCC (tcc/) e da ferramenta (tcc/app/). O requirements.txt da raiz é o do artigo original.
+pandas==3.0.6
+numpy==2.5.3
+scikit-learn==1.9.1
+xgboost==3.4.1
+shap==0.52.0
+matplotlib==3.11.2
+joblib==1.6.0
+pyarrow==25.0.1
+pytest==9.1.1

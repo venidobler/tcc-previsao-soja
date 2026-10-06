@@ -1,0 +1,940 @@
+[
+ {
+  "nome": "MEAN_SRAD_1",
+  "rotulo": "Radiação solar (jan)",
+  "grupo": "Clima",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "MEAN_SRAD_2",
+  "rotulo": "Radiação solar (fev)",
+  "grupo": "Clima",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "MEAN_SRAD_3",
+  "rotulo": "Radiação solar (mar)",
+  "grupo": "Clima",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "MEAN_SRAD_9",
+  "rotulo": "Radiação solar (set)",
+  "grupo": "Clima",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "MEAN_SRAD_10",
+  "rotulo": "Radiação solar (out)",
+  "grupo": "Clima",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "MEAN_SRAD_11",
+  "rotulo": "Radiação solar (nov)",
+  "grupo": "Clima",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "MEAN_SRAD_12",
+  "rotulo": "Radiação solar (dez)",
+  "grupo": "Clima",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "MEAN_TMIN_1",
+  "rotulo": "Temp. mínima (jan)",
+  "grupo": "Clima",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "MEAN_TMIN_2",
+  "rotulo": "Temp. mínima (fev)",
+  "grupo": "Clima",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "MEAN_TMIN_3",
+  "rotulo": "Temp. mínima (mar)",
+  "grupo": "Clima",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "MEAN_TMIN_9",
+  "rotulo": "Temp. mínima (set)",
+  "grupo": "Clima",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "MEAN_TMIN_10",
+  "rotulo": "Temp. mínima (out)",
+  "grupo": "Clima",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "MEAN_TMIN_11",
+  "rotulo": "Temp. mínima (nov)",
+  "grupo": "Clima",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "MEAN_TMIN_12",
+  "rotulo": "Temp. mínima (dez)",
+  "grupo": "Clima",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "MEAN_TMAX_1",
+  "rotulo": "Temp. máxima (jan)",
+  "grupo": "Clima",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "MEAN_TMAX_2",
+  "rotulo": "Temp. máxima (fev)",
+  "grupo": "Clima",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "MEAN_TMAX_3",
+  "rotulo": "Temp. máxima (mar)",
+  "grupo": "Clima",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "MEAN_TMAX_9",
+  "rotulo": "Temp. máxima (set)",
+  "grupo": "Clima",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "MEAN_TMAX_10",
+  "rotulo": "Temp. máxima (out)",
+  "grupo": "Clima",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "MEAN_TMAX_11",
+  "rotulo": "Temp. máxima (nov)",
+  "grupo": "Clima",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "MEAN_TMAX_12",
+  "rotulo": "Temp. máxima (dez)",
+  "grupo": "Clima",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "HOT_DAYS_1",
+  "rotulo": "Dias quentes (jan)",
+  "grupo": "Clima",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "HOT_DAYS_2",
+  "rotulo": "Dias quentes (fev)",
+  "grupo": "Clima",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "HOT_DAYS_3",
+  "rotulo": "Dias quentes (mar)",
+  "grupo": "Clima",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "HOT_DAYS_9",
+  "rotulo": "Dias quentes (set)",
+  "grupo": "Clima",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "HOT_DAYS_10",
+  "rotulo": "Dias quentes (out)",
+  "grupo": "Clima",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "HOT_DAYS_11",
+  "rotulo": "Dias quentes (nov)",
+  "grupo": "Clima",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "HOT_DAYS_12",
+  "rotulo": "Dias quentes (dez)",
+  "grupo": "Clima",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "ACC_RAINFALL_1",
+  "rotulo": "Precipitação acumulada (jan)",
+  "grupo": "Clima",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "ACC_RAINFALL_2",
+  "rotulo": "Precipitação acumulada (fev)",
+  "grupo": "Clima",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "ACC_RAINFALL_3",
+  "rotulo": "Precipitação acumulada (mar)",
+  "grupo": "Clima",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "ACC_RAINFALL_9",
+  "rotulo": "Precipitação acumulada (set)",
+  "grupo": "Clima",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "ACC_RAINFALL_10",
+  "rotulo": "Precipitação acumulada (out)",
+  "grupo": "Clima",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "ACC_RAINFALL_11",
+  "rotulo": "Precipitação acumulada (nov)",
+  "grupo": "Clima",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "ACC_RAINFALL_12",
+  "rotulo": "Precipitação acumulada (dez)",
+  "grupo": "Clima",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "LOWRAIN_DAYS_1",
+  "rotulo": "Dias secos (jan)",
+  "grupo": "Clima",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "LOWRAIN_DAYS_2",
+  "rotulo": "Dias secos (fev)",
+  "grupo": "Clima",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "LOWRAIN_DAYS_3",
+  "rotulo": "Dias secos (mar)",
+  "grupo": "Clima",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "LOWRAIN_DAYS_9",
+  "rotulo": "Dias secos (set)",
+  "grupo": "Clima",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "LOWRAIN_DAYS_10",
+  "rotulo": "Dias secos (out)",
+  "grupo": "Clima",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "LOWRAIN_DAYS_11",
+  "rotulo": "Dias secos (nov)",
+  "grupo": "Clima",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "LOWRAIN_DAYS_12",
+  "rotulo": "Dias secos (dez)",
+  "grupo": "Clima",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "MEAN_NDVI_1",
+  "rotulo": "NDVI (jan)",
+  "grupo": "Índices de vegetação",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "MEAN_NDVI_2",
+  "rotulo": "NDVI (fev)",
+  "grupo": "Índices de vegetação",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "MEAN_NDVI_3",
+  "rotulo": "NDVI (mar)",
+  "grupo": "Índices de vegetação",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "MEAN_NDVI_9",
+  "rotulo": "NDVI (set)",
+  "grupo": "Índices de vegetação",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "MEAN_NDVI_10",
+  "rotulo": "NDVI (out)",
+  "grupo": "Índices de vegetação",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "MEAN_NDVI_11",
+  "rotulo": "NDVI (nov)",
+  "grupo": "Índices de vegetação",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "MEAN_NDVI_12",
+  "rotulo": "NDVI (dez)",
+  "grupo": "Índices de vegetação",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "MEAN_EVI_1",
+  "rotulo": "EVI (jan)",
+  "grupo": "Índices de vegetação",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "MEAN_EVI_2",
+  "rotulo": "EVI (fev)",
+  "grupo": "Índices de vegetação",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "MEAN_EVI_3",
+  "rotulo": "EVI (mar)",
+  "grupo": "Índices de vegetação",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "MEAN_EVI_9",
+  "rotulo": "EVI (set)",
+  "grupo": "Índices de vegetação",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "MEAN_EVI_10",
+  "rotulo": "EVI (out)",
+  "grupo": "Índices de vegetação",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "MEAN_EVI_11",
+  "rotulo": "EVI (nov)",
+  "grupo": "Índices de vegetação",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "MEAN_EVI_12",
+  "rotulo": "EVI (dez)",
+  "grupo": "Índices de vegetação",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "MEAN_CVI_1",
+  "rotulo": "CVI (jan)",
+  "grupo": "Índices de vegetação",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "MEAN_CVI_2",
+  "rotulo": "CVI (fev)",
+  "grupo": "Índices de vegetação",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "MEAN_CVI_3",
+  "rotulo": "CVI (mar)",
+  "grupo": "Índices de vegetação",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "MEAN_CVI_9",
+  "rotulo": "CVI (set)",
+  "grupo": "Índices de vegetação",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "MEAN_CVI_10",
+  "rotulo": "CVI (out)",
+  "grupo": "Índices de vegetação",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "MEAN_CVI_11",
+  "rotulo": "CVI (nov)",
+  "grupo": "Índices de vegetação",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "MEAN_CVI_12",
+  "rotulo": "CVI (dez)",
+  "grupo": "Índices de vegetação",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "MEAN_GLI_1",
+  "rotulo": "GLI (jan)",
+  "grupo": "Índices de vegetação",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "MEAN_GLI_2",
+  "rotulo": "GLI (fev)",
+  "grupo": "Índices de vegetação",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "MEAN_GLI_3",
+  "rotulo": "GLI (mar)",
+  "grupo": "Índices de vegetação",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "MEAN_GLI_9",
+  "rotulo": "GLI (set)",
+  "grupo": "Índices de vegetação",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "MEAN_GLI_10",
+  "rotulo": "GLI (out)",
+  "grupo": "Índices de vegetação",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "MEAN_GLI_11",
+  "rotulo": "GLI (nov)",
+  "grupo": "Índices de vegetação",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "MEAN_GLI_12",
+  "rotulo": "GLI (dez)",
+  "grupo": "Índices de vegetação",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "SPI1_1",
+  "rotulo": "SPI-1 (jan)",
+  "grupo": "Clima",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "SPI1_2",
+  "rotulo": "SPI-1 (fev)",
+  "grupo": "Clima",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "SPI1_3",
+  "rotulo": "SPI-1 (mar)",
+  "grupo": "Clima",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "SPI1_9",
+  "rotulo": "SPI-1 (set)",
+  "grupo": "Clima",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "SPI1_10",
+  "rotulo": "SPI-1 (out)",
+  "grupo": "Clima",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "SPI1_11",
+  "rotulo": "SPI-1 (nov)",
+  "grupo": "Clima",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "SPI1_12",
+  "rotulo": "SPI-1 (dez)",
+  "grupo": "Clima",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "SPI3_1",
+  "rotulo": "SPI-3 (jan)",
+  "grupo": "Clima",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "SPI3_2",
+  "rotulo": "SPI-3 (fev)",
+  "grupo": "Clima",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "SPI3_3",
+  "rotulo": "SPI-3 (mar)",
+  "grupo": "Clima",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "SPI3_9",
+  "rotulo": "SPI-3 (set)",
+  "grupo": "Clima",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "SPI3_10",
+  "rotulo": "SPI-3 (out)",
+  "grupo": "Clima",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "SPI3_11",
+  "rotulo": "SPI-3 (nov)",
+  "grupo": "Clima",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "SPI3_12",
+  "rotulo": "SPI-3 (dez)",
+  "grupo": "Clima",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "STI1_1",
+  "rotulo": "STI-1 (jan)",
+  "grupo": "Clima",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "STI1_2",
+  "rotulo": "STI-1 (fev)",
+  "grupo": "Clima",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "STI1_3",
+  "rotulo": "STI-1 (mar)",
+  "grupo": "Clima",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "STI1_9",
+  "rotulo": "STI-1 (set)",
+  "grupo": "Clima",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "STI1_10",
+  "rotulo": "STI-1 (out)",
+  "grupo": "Clima",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "STI1_11",
+  "rotulo": "STI-1 (nov)",
+  "grupo": "Clima",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "STI1_12",
+  "rotulo": "STI-1 (dez)",
+  "grupo": "Clima",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "EXC_1",
+  "rotulo": "Excedente hídrico (jan)",
+  "grupo": "Clima",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "EXC_2",
+  "rotulo": "Excedente hídrico (fev)",
+  "grupo": "Clima",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "EXC_3",
+  "rotulo": "Excedente hídrico (mar)",
+  "grupo": "Clima",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "EXC_9",
+  "rotulo": "Excedente hídrico (set)",
+  "grupo": "Clima",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "EXC_10",
+  "rotulo": "Excedente hídrico (out)",
+  "grupo": "Clima",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "EXC_11",
+  "rotulo": "Excedente hídrico (nov)",
+  "grupo": "Clima",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "EXC_12",
+  "rotulo": "Excedente hídrico (dez)",
+  "grupo": "Clima",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "DEF_1",
+  "rotulo": "Déficit hídrico (jan)",
+  "grupo": "Clima",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "DEF_2",
+  "rotulo": "Déficit hídrico (fev)",
+  "grupo": "Clima",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "DEF_3",
+  "rotulo": "Déficit hídrico (mar)",
+  "grupo": "Clima",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "DEF_9",
+  "rotulo": "Déficit hídrico (set)",
+  "grupo": "Clima",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "DEF_10",
+  "rotulo": "Déficit hídrico (out)",
+  "grupo": "Clima",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "DEF_11",
+  "rotulo": "Déficit hídrico (nov)",
+  "grupo": "Clima",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "DEF_12",
+  "rotulo": "Déficit hídrico (dez)",
+  "grupo": "Clima",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "ETP_1",
+  "rotulo": "Evapotranspiração potencial (jan)",
+  "grupo": "Clima",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "ETP_2",
+  "rotulo": "Evapotranspiração potencial (fev)",
+  "grupo": "Clima",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "ETP_3",
+  "rotulo": "Evapotranspiração potencial (mar)",
+  "grupo": "Clima",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "ETP_9",
+  "rotulo": "Evapotranspiração potencial (set)",
+  "grupo": "Clima",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "ETP_10",
+  "rotulo": "Evapotranspiração potencial (out)",
+  "grupo": "Clima",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "ETP_11",
+  "rotulo": "Evapotranspiração potencial (nov)",
+  "grupo": "Clima",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "ETP_12",
+  "rotulo": "Evapotranspiração potencial (dez)",
+  "grupo": "Clima",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "ONI_1",
+  "rotulo": "ONI (jan)",
+  "grupo": "ONI",
+  "mes": 1,
+  "mes_nome": "jan"
+ },
+ {
+  "nome": "ONI_2",
+  "rotulo": "ONI (fev)",
+  "grupo": "ONI",
+  "mes": 2,
+  "mes_nome": "fev"
+ },
+ {
+  "nome": "ONI_3",
+  "rotulo": "ONI (mar)",
+  "grupo": "ONI",
+  "mes": 3,
+  "mes_nome": "mar"
+ },
+ {
+  "nome": "ONI_9",
+  "rotulo": "ONI (set)",
+  "grupo": "ONI",
+  "mes": 9,
+  "mes_nome": "set"
+ },
+ {
+  "nome": "ONI_10",
+  "rotulo": "ONI (out)",
+  "grupo": "ONI",
+  "mes": 10,
+  "mes_nome": "out"
+ },
+ {
+  "nome": "ONI_11",
+  "rotulo": "ONI (nov)",
+  "grupo": "ONI",
+  "mes": 11,
+  "mes_nome": "nov"
+ },
+ {
+  "nome": "ONI_12",
+  "rotulo": "ONI (dez)",
+  "grupo": "ONI",
+  "mes": 12,
+  "mes_nome": "dez"
+ },
+ {
+  "nome": "YIELD_LAG1_SEM_TENDENCIA",
+  "rotulo": "Rendimento da safra anterior (sem tendência)",
+  "grupo": "Safra anterior",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "STATE_BAHIA",
+  "rotulo": "Estado: Bahia",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "STATE_GOIAS",
+  "rotulo": "Estado: Goiás",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "STATE_MATO_GROSSO",
+  "rotulo": "Estado: Mato Grosso",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "STATE_MATO_GROSSO_DO_SUL",
+  "rotulo": "Estado: Mato Grosso do Sul",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "STATE_MINAS_GERAIS",
+  "rotulo": "Estado: Minas Gerais",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "STATE_PARANA",
+  "rotulo": "Estado: Paraná",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "STATE_RIO_GRANDE_DO_SUL",
+  "rotulo": "Estado: Rio Grande do Sul",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "CLIMATE_ZONE_AF",
+  "rotulo": "Zona climática AF",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "CLIMATE_ZONE_AM",
+  "rotulo": "Zona climática AM",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "CLIMATE_ZONE_AW",
+  "rotulo": "Zona climática AW",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "CLIMATE_ZONE_CFA",
+  "rotulo": "Zona climática CFA",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "CLIMATE_ZONE_CFB",
+  "rotulo": "Zona climática CFB",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "CLIMATE_ZONE_CWA",
+  "rotulo": "Zona climática CWA",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ },
+ {
+  "nome": "CLIMATE_ZONE_CWB",
+  "rotulo": "Zona climática CWB",
+  "grupo": "Localização",
+  "mes": null,
+  "mes_nome": null
+ }
+]
