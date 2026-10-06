@@ -1,0 +1,7 @@
+# Dependências do app (tcc/app/streamlit_app.py) para o Streamlit Community Cloud.
+# O treino do modelo (xgboost, shap, scikit-learn) e os testes (pytest) ficam em tcc/requirements.txt.
+streamlit==1.65.0
+altair==6.3.0
+pandas==3.0.6
+numpy==2.5.3
+pyarrow==25.0.1
