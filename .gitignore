@@ -10,3 +10,4 @@ venv/
 *.out
 *.synctex.gz
 .DS_Store
+.pytest_cache/
