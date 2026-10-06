@@ -8,3 +8,5 @@ matplotlib==3.11.2
 joblib==1.6.0
 pyarrow==25.0.1
 pytest==9.1.1
+streamlit==1.65.0
+altair==6.3.0

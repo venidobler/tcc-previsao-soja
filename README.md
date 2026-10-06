@@ -82,6 +82,24 @@ modelo, features, tendencia = pacote['modelo'], pacote['features'], pacote['tend
 # tendencia(ano) = inclinacao_kg_ha_por_ano * ano + intercepto_kg_ha
 ```
 
+## Ferramenta de apoio à decisão
+
+Interface web (Streamlit) para consultar, por município e safra de 2011 a 2020, o rendimento observado, a
+previsão fora da amostra, a tendência e a explicação SHAP de cada previsão, além de uma visão agregada por zona
+climática. A interface só apresenta resultados: os dados vêm de `tcc/app/dados/` (gerados por
+`tcc/08_exportar_ferramenta.py`) e as consultas de `tcc/app/core.py`, sem treinar nem carregar o modelo.
+
+```bash
+pip install -r tcc/requirements.txt
+streamlit run tcc/app/streamlit_app.py
+```
+
+Testes do núcleo e da interface:
+
+```bash
+python -m pytest tcc/app/tests
+```
+
 ## Licença
 
 O código e os dados originais de von Bloh et al. continuam sob a **GNU GPL-3.0** (ver [LICENSE](LICENSE)).
