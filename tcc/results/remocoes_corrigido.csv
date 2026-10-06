@@ -1,0 +1,6 @@
+regra,linhas_removidas,municipios_afetados,municipios_removidos_por_inteiro,celulas_imputadas
+C2: municípios sem nenhum índice de vegetação,200,10.0,10,
+C2: células imputadas com o ano anterior (15 ausentes antes),0,,0,15.0
+C2: SOY_AREA ausente (regra do original),868,258.0,0,
+C2: ausentes remanescentes após imputação,0,0.0,0,
+C4: sem YIELD da safra anterior (primeiro ano),1042,1042.0,0,
