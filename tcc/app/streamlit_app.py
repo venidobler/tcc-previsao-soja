@@ -66,9 +66,12 @@ def minusculo(rotulo):
     return rotulo if letras.isupper() else rotulo[0].lower() + rotulo[1:]
 
 
-def tinta():
-    tema = getattr(st.context, 'theme', None)
-    return '#e6e6e3' if tema is not None and tema.type == 'dark' else '#3d3d3a'
+# Cor dos valores ao lado das barras = cor dos rótulos dos eixos. O tema do Streamlit pinta os eixos com
+# colors.bodyText (#31333F no tema claro, #FAFAFA no escuro) e define o fundo do gráfico com a cor do tema,
+# mas não colore marcas de texto. A escolha é feita no navegador, pela luminância do fundo (sinal
+# "background" do Vega), e acompanha a troca de tema sem depender de st.context no Python.
+COR_TEXTO_EIXO = {'expr': "!background || luminance(background) > 0.5 ? '#31333F' : '#FAFAFA'"}
+ESTILO_VALOR = {'fontSize': 12, 'color': COR_TEXTO_EIXO}
 
 
 # ----------------------------------------------------------------------------- dados (cache)
@@ -111,23 +114,38 @@ def grafico_series(df, ano, series):
     return (destaque + linhas + selecionada).properties(height=320)
 
 
-def grafico_barras(df, titulo_x, px_por_barra=40):
+def grafico_barras(df, titulo_x, px_por_barra=40, limite_rotulo=560):
     """Barras horizontais com sinal: df com 'rotulo', 'valor' (t/ha); ordem das linhas = ordem do df.
-    Altura proporcional ao número de barras, para que todo rótulo do eixo Y apareça."""
+
+    Todas as camadas usam os mesmos dados e a mesma codificação de Y (ordem explícita), para que barras e
+    rótulos fiquem alinhados num único eixo; os valores positivos e negativos são texto condicional, e não
+    camadas filtradas (que dariam domínios de Y diferentes por camada).
+
+    Altura = px_por_barra × n barras na área das barras. O autosize "fit-x" é obrigatório: sem ele o Streamlit
+    injeta autosize "fit", que encaixa legenda e eixos dentro da altura e encolhe as barras."""
     df = df.assign(efeito=['Aumento' if v >= 0 else 'Redução' for v in df['valor']],
                    texto=[num(v, 2, sinal=True) for v in df['valor']])
     ordem = list(df['rotulo'])
+    y = alt.Y('rotulo:N', sort=ordem, scale=alt.Scale(domain=ordem), title=None,
+              axis=alt.Axis(labelOverlap=False, labelLimit=limite_rotulo))
+    # folga de 15% em cada lado para o texto dos valores não invadir os rótulos do eixo Y
+    lo, hi = min(df['valor'].min(), 0.0), max(df['valor'].max(), 0.0)
+    folga = 0.15 * ((hi - lo) or 1.0)
     base = alt.Chart(df).encode(
-        y=alt.Y('rotulo:N', sort=ordem, title=None, axis=alt.Axis(labelLimit=560, labelOverlap=False)),
-        x=alt.X('valor:Q', title=titulo_x, axis=eixo_decimal(2)),
+        y=y, x=alt.X('valor:Q', title=titulo_x, axis=eixo_decimal(2),
+                     scale=alt.Scale(domain=[lo - folga, hi + folga], nice=False)),
         tooltip=[alt.Tooltip('rotulo:N', title='Atributo'), alt.Tooltip('texto:N', title='Contribuição (t/ha)')])
     barras = base.mark_bar(height=22, cornerRadius=2).encode(
         color=alt.Color('efeito:N', scale=alt.Scale(domain=list(COR_EFEITO), range=list(COR_EFEITO.values())),
                         legend=alt.Legend(title=None, orient='top')))
-    pos = base.transform_filter(alt.datum.valor >= 0).mark_text(align='left', dx=4, color=tinta()).encode(text='texto:N')
-    neg = base.transform_filter(alt.datum.valor < 0).mark_text(align='right', dx=-4, color=tinta()).encode(text='texto:N')
-    zero = alt.Chart(pd.DataFrame({'x': [0]})).mark_rule(color='#9a9a94').encode(x='x:Q')
-    return (barras + zero + pos + neg).properties(height=px_por_barra * len(df))
+    # valores a 4 px da ponta da barra: à direita dos positivos, à esquerda dos negativos
+    pos = base.mark_text(align='left', dx=4, **ESTILO_VALOR).encode(
+        text=alt.condition(alt.datum.valor >= 0, 'texto:N', alt.value('')))
+    neg = base.mark_text(align='right', dx=-4, **ESTILO_VALOR).encode(
+        text=alt.condition(alt.datum.valor < 0, 'texto:N', alt.value('')))
+    zero = alt.Chart(df).mark_rule(color='#9a9a94').encode(x=alt.datum(0))
+    return (barras + zero + pos + neg).properties(
+        height=px_por_barra * len(df), autosize=alt.AutoSizeParams(type='fit-x', contains='padding'))
 
 
 def frase(e):
@@ -187,7 +205,8 @@ def aba_municipio(code, nome, ano):
     st.markdown('##### Contribuição por grupo de atributos')
     grupos = core.contribuicao_por_grupo(code, ano)
     st.altair_chart(grafico_barras(pd.DataFrame({'rotulo': list(grupos), 'valor': list(grupos.values())}),
-                                   'Soma das contribuições do grupo (t/ha)'), width='stretch')
+                                   'Soma das contribuições do grupo (t/ha)', px_por_barra=45, limite_rotulo=250),
+                    width='stretch')
 
 
 def aba_regional(zona_padrao, ano_padrao, zonas):
